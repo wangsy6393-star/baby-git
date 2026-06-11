@@ -6,7 +6,10 @@
 .LSOverride
 Icon?
 
-# Codex workspace state
+# Node
+node_modules/
+
+# Codex
 .agents/
 .codex/
 
@@ -23,7 +26,9 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 
-# Logs / runtime
-*.log
-.env
-.env.local
+# Database
+data.json
+
+# Uploads
+uploads/*
+!uploads/.gitkeep

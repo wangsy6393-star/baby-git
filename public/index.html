@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>宝宝喂养记录</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC",sans-serif;background:#f7f2ec;color:#2d2a24;min-height:100vh;-webkit-font-smoothing:antialiased}
+.container{max-width:600px;margin:0 auto;padding:0 10px 20px}
+input,button{font-family:inherit}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:7px 14px;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:background .12s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.btn:active{opacity:.8}
+.btn-pri{background:#e89177;color:#fff}
+.btn-blue{background:#5fa3c4;color:#fff}
+.btn-out{background:transparent;border:1px solid #e8e2da;color:#7a6f66}
+.btn-succ{background:#6bcfb5;color:#fff}
+.btn-danger{background:#e74c3c;color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-xs{padding:3px 7px;font-size:11px;border-radius:6px}
+.btn-icon{width:30px;height:30px;padding:0;border-radius:50%;background:transparent;border:1px solid #e8e2da;color:#7a6f66;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.input{width:100%;padding:8px 10px;border:1px solid #e8e2da;border-radius:8px;font-size:14px;outline:none;background:#fff}
+.input:focus{border-color:#e89177}
+.hide{display:none!important}
+.auth-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px}
+.auth-box{width:100%;max-width:360px;background:#fff;border-radius:12px;padding:28px 20px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.auth-box h1{text-align:center;font-size:22px;margin-bottom:2px}
+.auth-box .sub{text-align:center;font-size:13px;color:#b0a59b;margin-bottom:20px}
+.auth-box .fg{margin-bottom:12px}
+.auth-box .fg label{display:block;font-size:12px;color:#7a6f66;margin-bottom:3px}
+.auth-box .btn-full{width:100%;padding:10px;font-size:15px;margin-top:4px}
+.auth-box .al{text-align:center;margin-top:14px;font-size:13px;color:#b0a59b}
+.auth-box .al a{color:#e89177;text-decoration:none;font-weight:500;cursor:pointer}
+.aerr{color:#e74c3c;font-size:13px;text-align:center;margin-bottom:8px;min-height:20px}
+.invite-banner{background:#f5ded5;border-radius:8px;padding:10px 12px;margin-bottom:16px;font-size:13px;color:#e89177;text-align:center}
+.header-row{display:flex;align-items:center;gap:10px}
+.header-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.baby-avatar{width:42px;height:42px;border-radius:50%;background:#f5ded5;overflow:hidden;flex-shrink:0;position:relative;cursor:pointer}
+.baby-avatar img{width:100%;height:100%;object-fit:cover}
+.baby-avatar .ap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#e89177}
+.baby-info{min-width:0}
+.baby-info .bn{font-size:16px;font-weight:700;display:flex;align-items:center;gap:4px}
+.baby-info .bn .eb{font-size:11px;font-weight:400;color:#5fa3c4;cursor:pointer}
+.baby-info .bd{font-size:11px;color:#7a6f66;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.admin-badge{font-size:11px;background:#f5ded5;color:#e89177;padding:2px 8px;border-radius:10px;font-weight:500}
+.date-weight-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.date-weight-left{display:flex;align-items:center;gap:6px;flex:1}
+.date-text{font-size:14px;font-weight:600}
+.weight-inline{display:flex;align-items:center;gap:6px}
+.weight-inline .wv{font-size:15px;font-weight:700;min-width:40px}
+.feeding-form{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.feeding-form .fg{display:flex;align-items:center;gap:3px}
+.feeding-form .fg label{font-size:12px;color:#7a6f66;white-space:nowrap}
+.tt{display:flex;border-radius:8px;overflow:hidden;border:1px solid #e8e2da}
+.tt button{padding:6px 10px;border:none;background:#fff;font-size:12px;cursor:pointer;color:#7a6f66;transition:background .12s}
+.tt button.ab{background:#e89177;color:#fff}
+.tt button.af{background:#5fa3c4;color:#fff}
+
+
+50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}100%{box-shadow:0 0 0 0 rgba(231,76,60,0)}}
+}
+
+
+
+.feed-summary{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.fs-item{font-size:13px;color:#7a6f66;white-space:nowrap}
+.fs-item b{color:#2d2a24;font-weight:700}
+.fs-item .fb{color:#e89177}
+.fs-item .ff{color:#5fa3c4}
+.fe-item{display:flex;align-items:center;padding:7px 0;border-bottom:1px solid #e8e2da;gap:4px}
+.fe-item:last-child{border-bottom:none}
+.fe-time{font-size:13px;font-weight:500;min-width:38px}
+.fe-type{font-size:11px;padding:1px 7px;border-radius:8px;font-weight:500;white-space:nowrap}
+.fe-type.breast{background:#f5ded5;color:#e89177}
+.fe-type.formula{background:#dcebf4;color:#5fa3c4}
+.fe-amt{font-size:13px;font-weight:600;margin-left:auto;margin-right:4px}
+.fe-empty{text-align:center;color:#b0a59b;font-size:13px;padding:16px 0}
+.chart-wrap{width:100%;height:230px}
+.chart-wrap canvas{width:100%!important;height:100%!important}
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:6px}
+.week-nav .wl{font-size:12px;font-weight:500;color:#7a6f66}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.modal-box h2{font-size:16px;margin-bottom:14px}
+.modal-box .fg{margin-bottom:10px}
+.modal-box .fg label{display:block;font-size:12px;color:#7a6f66;margin-bottom:3px}
+.modal-box .br{display:flex;gap:8px;margin-top:14px}
+.modal-box .br .btn{flex:1}
+.invite-link{background:#faf7f4;padding:10px;border-radius:8px;font-size:12px;word-break:break-all;margin-top:6px;user-select:all}
+.user-menu{position:relative}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:#f5ded5;color:#e89177;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer;border:none;flex-shrink:0}
+.user-dd{position:absolute;top:100%;right:0;background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);min-width:170px;padding:4px 0;z-index:100;display:none}
+.user-dd.open{display:block}
+.user-dd .mi{padding:9px 12px;font-size:13px;color:#2d2a24;cursor:pointer;display:flex;align-items:center;gap:6px}
+.user-dd .mi:hover{background:#f7f2ec}
+.user-dd .mi.danger{color:#e74c3c}
+@media(max-width:480px){
+  .container{padding:0 6px 16px}
+  .card{padding:12px}
+  .feeding-form .btn-succ{width:100%}
+  .date-text{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div id="authPage" class="auth-page">
+  <div class="auth-box">
+    <h1>👶 喂养记录</h1>
+    <div class="sub">和家人一起记录宝宝成长</div>
+    <div id="inviteBanner" class="invite-banner hide"></div>
+    <div class="aerr" id="authError"></div>
+    <div id="loginForm">
+      <div class="fg"><label>用户名</label><input class="input" id="loginUsername" placeholder="输入用户名" autocomplete="username"></div>
+      <div class="fg"><label>密码</label><input class="input" id="loginPassword" type="password" placeholder="输入密码" autocomplete="current-password"></div>
+      <button class="btn btn-pri btn-full" onclick="login()">登录</button>
+      <div class="al">还没有账号？<a onclick="showRegister()">注册</a></div>
+    </div>
+    <div id="registerForm" class="hide">
+      <div class="fg"><label>用户名</label><input class="input" id="regUsername" placeholder="输入用户名" autocomplete="off"></div>
+      <div class="fg"><label>昵称</label><input class="input" id="regDisplayName" placeholder="显示名称" autocomplete="off"></div>
+      <div class="fg"><label>密码</label><input class="input" id="regPassword" type="password" placeholder="输入密码" autocomplete="new-password"></div>
+      <button class="btn btn-pri btn-full" onclick="register()">注册</button>
+      <div class="al">已有账号？<a onclick="showLogin()">登录</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="appPage" class="hide">
+<div class="container">
+
+<div class="card" style="padding:12px;">
+  <div class="header-row">
+    <div class="header-left">
+      <div class="baby-avatar" onclick="document.getElementById('photoInput').click()" id="babyAvatar"><div class="ap">👶</div></div>
+      <input type="file" id="photoInput" accept="image/*" class="hide" onchange="uploadPhoto(event)">
+      <div class="baby-info">
+        <div class="bn"><span id="babyName"></span><span class="eb" onclick="editBabyProfile()">✏️</span></div>
+        <div class="bd" id="babyMeta"></div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="admin-badge" id="adminBadge">👑 管理员</span>
+      <button class="btn btn-blue btn-sm" onclick="showInviteMenu()">邀请</button>
+      <div class="user-menu">
+        <button class="user-avatar" id="userAvatarBtn"></button>
+        <div class="user-dd" id="userMenuDropdown">
+          <div class="mi" id="menuUserName"></div>
+          <div class="mi" onclick="switchGroupModal()">🔄 切换群组</div>
+          <div class="mi" onclick="createNewGroup()">➕ 新建群组</div>
+          <div class="mi danger" onclick="logout()">🚪 退出</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="padding:10px 14px;">
+  <div class="date-weight-row">
+    <div class="date-weight-left">
+      <button class="btn-icon" onclick="goDay(-1)">‹</button>
+      <span class="date-text" id="dateDisplay" onclick="document.getElementById("datePicker").showPicker?document.getElementById("datePicker").showPicker():document.getElementById("datePicker").click()"></span><input type="date" id="datePicker" onchange="jumpToDate()" style="width:0;height:0;padding:0;border:none;opacity:0;position:absolute;pointer-events:none;"><input type="date" id="datePicker" onchange="jumpToDate()" style="width:0;height:0;padding:0;border:none;opacity:0;position:absolute;">
+      <button class="btn-icon" onclick="goDay(1)">›</button>
+      <button class="btn btn-out btn-sm" onclick="goToday()" style="font-size:11px;">今天</button>
+    </div>
+    <div class="weight-inline">
+      <span class="wv" id="weightDisplay">--</span><span style="font-size:11px;color:#7a6f66;">kg</span>
+      <button class="btn btn-out btn-xs" id="weightEditBtn" onclick="showWeightEdit()">✏️</button>
+    </div>
+  </div>
+  <div id="weightEditGroup" class="hide" style="display:none;align-items:center;gap:4px;margin-top:4px;">
+    <input type="number" id="weightInput" step="0.01" min="1" max="30" style="width:60px;padding:4px 6px;border:1px solid #e8e2da;border-radius:6px;font-size:13px;text-align:center;outline:none;">
+    <span style="font-size:11px;color:#7a6f66;">kg</span>
+    <button class="btn btn-pri btn-xs" onclick="saveWeight()">保存</button>
+    <button class="btn btn-out btn-xs" onclick="cancelWeightEdit()">取消</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="feeding-form">
+    <div class="fg"><label>时间</label><input type="time" id="feedTime" style="width:auto;padding:6px 8px;border:1px solid #e8e2da;border-radius:6px;font-size:13px;outline:none;"></div>
+    <div class="fg"><label>奶量</label><input type="number" id="feedAmount" min="1" max="500" style="width:56px;padding:6px 8px;border:1px solid #e8e2da;border-radius:6px;font-size:13px;text-align:center;outline:none;"></div>
+    <div class="fg">
+      <div class="tt" id="typeToggle">
+        <button class="ab" data-type="母乳" onclick="setFeedType('母乳')">🤱母乳</button>
+        <button data-type="奶粉" onclick="setFeedType('奶粉')">🥛奶粉</button>
+      </div>
+    </div>
+    <button class="btn btn-succ" onclick="addFeeding()">+ 添加</button>
+    
+  </div>
+</div>
+
+<div class="card" id="feedingCard">
+  <div class="feed-summary" id="statsRow">
+    <span class="fs-item"><b>总</b> <span id="statTotal">0</span> ml</span>
+    <span class="fs-item"><b class="fb">🤱</b> <span id="statBreast">0</span> ml</span>
+    <span class="fs-item"><b class="ff">🥛</b> <span id="statFormula">0</span> ml</span>
+    <span style="margin-left:auto;font-size:11px;color:#b0a59b;" id="recordCount"></span>
+  </div>
+  <div class="feed-list" id="feedingList"></div>
+</div>
+
+<div class="card">
+  <div class="week-nav">
+    <button class="btn btn-out btn-sm" onclick="goWeek(-1)">‹ 上周</button>
+    <span class="wl" id="weekLabel"></span>
+    <button class="btn btn-out btn-sm" onclick="goWeek(1)">下周 ›</button>
+  </div>
+  <div class="chart-wrap"><canvas id="combinedChart"></canvas></div>
+</div>
+
+</div></div>
+
+<div id="modalContainer"></div>
+
+<script>
+var API="";var token=localStorage.getItem("token");var currentUser=null;var currentGroupId=null;var currentGroups=[];var currentDate=new Date();var currentWeekOffset=0;var feedType="母乳";var chartInstance=null;var editFeedingId=null;var inviteToken=null;var isRecording=false;var recognition=null;
+
+function ap(p){return API+"/api"+p}
+function af(p,o){
+  if(!o)o={};
+  if(!o.headers)o.headers={};
+  o.headers["Content-Type"]="application/json";
+  if(token)o.headers["Authorization"]="Bearer "+token;
+  return fetch(ap(p),o).then(function(r){
+    if(r.status===401){localStorage.removeItem("token");token=null;window.location.reload();throw new Error("expired")}
+    return r.json().then(function(d){
+      if(!r.ok)throw new Error(d.error||"请求失败");
+      return d
+    })
+  })
+}
+
+function login(){
+  var u=document.getElementById("loginUsername").value.trim();
+  var pw=document.getElementById("loginPassword").value;
+  document.getElementById("authError").textContent="";
+  if(!u||!pw){document.getElementById("authError").textContent="请输入用户名和密码";return}
+  af("/login",{method:"POST",body:JSON.stringify({username:u,password:pw})}).then(function(d){
+    token=d.token;localStorage.setItem("token",token);currentUser=d.user;
+    afterAuth()
+  }).catch(function(e){document.getElementById("authError").textContent=e.message})
+}
+
+function register(){
+  var u=document.getElementById("regUsername").value.trim();
+  var dn=document.getElementById("regDisplayName").value.trim()||u;
+  var pw=document.getElementById("regPassword").value;
+  document.getElementById("authError").textContent="";
+  if(!u||!pw){document.getElementById("authError").textContent="请填写完整信息";return}
+  af("/register",{method:"POST",body:JSON.stringify({username:u,password:pw,displayName:dn,inviteToken:inviteToken})}).then(function(d){
+    token=d.token;localStorage.setItem("token",token);currentUser=d.user;
+    inviteToken=null;afterAuth()
+  }).catch(function(e){document.getElementById("authError").textContent=e.message})
+}
+
+function showRegister(){document.getElementById("loginForm").className="hide";document.getElementById("registerForm").className="";document.getElementById("authError").textContent=""}
+function showLogin(){document.getElementById("loginForm").className="";document.getElementById("registerForm").className="hide";document.getElementById("authError").textContent=""}
+
+function logout(){
+  localStorage.removeItem("token");token=null;currentUser=null;
+  document.getElementById("appPage").className="hide";document.getElementById("authPage").className="auth-page";
+  document.getElementById("userMenuDropdown").className="user-dd"
+}
+
+function afterAuth(){
+  document.getElementById("authPage").className="hide";document.getElementById("appPage").className="";
+  loadGroups()
+}
+
+function loadGroups(){
+  af("/groups").then(function(gs){
+    currentGroups=gs;
+    if(currentGroups.length===0){
+      af("/groups",{method:"POST",body:JSON.stringify({name:"我的宝宝"})}).then(function(g){
+        currentGroups=[g];selectFirstGroup()
+      });return
+    }
+    selectFirstGroup()
+  })
+}
+
+function selectFirstGroup(){
+  var saved=localStorage.getItem("currentGroupId");
+  if(saved&&currentGroups.some(function(g){return g.id===parseInt(saved)}))currentGroupId=parseInt(saved);
+  else{currentGroupId=currentGroups[0].id;localStorage.setItem("currentGroupId",currentGroupId)}
+  renderHeader();loadBabyProfile();loadMembers();loadDay();renderCharts()
+}
+
+function renderHeader(){
+  var g=currentGroups.find(function(g){return g.id===currentGroupId});
+  document.getElementById("babyName").textContent=g?g.name:"";
+  if(currentUser)document.getElementById("userAvatarBtn").textContent=(currentUser.displayName||currentUser.username)[0];
+  document.getElementById("menuUserName").textContent="👤 "+(currentUser.displayName||currentUser.username)
+}
+
+document.getElementById("userAvatarBtn").onclick=function(){document.getElementById("userMenuDropdown").classList.toggle("open")};
+document.addEventListener("click",function(e){if(!document.querySelector(".user-menu").contains(e.target))document.getElementById("userMenuDropdown").className="user-dd"});
+
+function showInviteMenu(){
+  closeMenu();showModal("邀请方式",
+    '<p style="font-size:13px;color:#7a6f66;margin-bottom:12px;">选择邀请类型，生成链接后分享给好友：</p>'+
+    '<button class="btn btn-blue btn-full" onclick="closeModal();genInvite(\'join_group\')" style="margin-bottom:8px;">👨‍👩‍👧 邀请家人加入团队</button>'+
+    '<button class="btn btn-out btn-full" onclick="closeModal();genInvite(\'new_group\')">👋 邀请朋友使用</button>',[])
+}
+
+function genInvite(type){
+  af("/groups/"+currentGroupId+"/invitations",{method:"POST",body:JSON.stringify({type:type})}).then(function(d){
+    var label=type==="join_group"?"邀请家人加入「"+(currentGroups.find(function(g){return g.id===currentGroupId})||{}).name+"」":"邀请朋友使用宝宝喂养记录";
+    showModal("邀请链接已生成",
+      '<p style="font-size:13px;color:#7a6f66;margin-bottom:8px;">'+label+'</p>'+
+      '<p style="font-size:12px;color:#b0a59b;margin-bottom:6px;">分享此链接给好友：</p>'+
+      '<div class="invite-link">'+window.location.origin+"/invite?token="+d.token+'</div>'+
+      '<p style="font-size:12px;color:#b0a59b;margin-top:8px;">对方打开链接后注册即可加入。</p>',[])
+  }).catch(function(e){alert(e.message)})
+}
+
+function switchGroupModal(){
+  closeMenu();
+  showModal("切换群组",
+    '<div style="display:flex;flex-direction:column;gap:6px;">'+
+    currentGroups.map(function(g){return '<button class="btn '+(g.id===currentGroupId?"btn-pri":"btn-out")+'" onclick="doSwitch('+g.id+')" style="text-align:left;justify-content:flex-start;">'+(g.role==="admin"?"👑":"👤")+" "+g.name+"</button>"}).join("")+
+    "</div>",[])
+}
+
+function doSwitch(id){closeModal();currentGroupId=id;localStorage.setItem("currentGroupId",id);renderHeader();loadBabyProfile();loadMembers();loadDay();renderCharts()}
+function createNewGroup(){closeMenu();var n=prompt("新群组的宝宝姓名：");if(!n)return;af("/groups",{method:"POST",body:JSON.stringify({name:n})}).then(function(){loadGroups()}).catch(function(e){alert(e.message)})}
+
+function loadBabyProfile(){
+  var g=currentGroups.find(function(g){return g.id===currentGroupId});if(!g)return;
+  document.getElementById("babyName").textContent=g.name;
+  var meta=[];
+  if(g.birthDate){
+    meta.push("🎂 "+g.birthDate);
+    var diff=Math.floor((new Date()-new Date(g.birthDate))/(1000*60*60*24));
+    var mo=Math.floor(diff/30),da=diff%30;
+    meta.push(mo>0?mo+"个月"+da+"天":diff+"天")
+  }else meta.push("点击设置出生日期");
+  document.getElementById("babyMeta").textContent=meta.join(" · ");
+  var ae=document.getElementById("babyAvatar");
+  if(g.photoPath)ae.innerHTML='<img src="'+ap("/.."+g.photoPath)+'" alt="avatar">';
+  else ae.innerHTML='<div class="ap">👶</div>'
+}
+
+function membersLoaded(ms){
+  var isAdmin=ms.some(function(m){return m.userId===currentUser.id&&m.role==="admin"});
+  document.getElementById("adminBadge").style.display=isAdmin?"":"none"
+}
+
+function loadMembers(){
+  af("/groups/"+currentGroupId+"/members").then(membersLoaded).catch(function(){})
+}
+
+function editBabyProfile(){
+  var g=currentGroups.find(function(g){return g.id===currentGroupId});
+  showModal("编辑档案",
+    '<div class="fg"><label>宝宝姓名</label><input class="input" id="modalName" value="'+(g?g.name:"")+'"></div>'+
+    '<div class="fg"><label>出生日期</label><input type="date" class="input" id="modalDob" value="'+(g&&g.birthDate?g.birthDate:"")+'"></div>',
+    [{t:"取消",c:"btn-out",a:closeModal},{t:"保存",c:"btn-pri",a:function(){
+      var n=document.getElementById("modalName").value.trim(),bd=document.getElementById("modalDob").value;
+      if(!n){alert("请输入宝宝姓名");return}
+      af("/groups/"+currentGroupId,{method:"PUT",body:JSON.stringify({name:n,birthDate:bd})}).then(function(){loadGroups();closeModal()}).catch(function(e){alert(e.message)})
+    }}])
+}
+
+function uploadPhoto(e){
+  var f=e.target.files[0];if(!f)return;
+  var fd=new FormData();fd.append("photo",f);
+  fetch(ap("/groups/"+currentGroupId+"/photo"),{method:"POST",headers:{Authorization:"Bearer "+token},body:fd}).then(function(r){
+    if(!r.ok)return r.json().then(function(d){throw new Error(d.error)});
+    loadGroups();e.target.value=""
+  }).catch(function(e){alert(e.message)})
+}
+
+function dk(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function updateDateDisplay(){
+  var wd=["日","一","二","三","四","五","六"];
+  var now=new Date();
+  var isToday=dk(currentDate)===dk(now);
+  var txt=isToday?"今天 ":"";
+  txt+=currentDate.getMonth()+1+"月"+currentDate.getDate()+"日 周"+wd[currentDate.getDay()];
+  document.getElementById("dateDisplay").textContent=txt;
+  document.getElementById("datePicker").value=dk(currentDate)
+}
+
+function goDay(d){currentDate.setDate(currentDate.getDate()+d);updateDateDisplay();loadDay()}
+function goToday(){currentDate=new Date();updateDateDisplay();loadDay()}
+function jumpToDate(){var v=document.getElementById("datePicker").value;if(v){currentDate=new Date(v+"T00:00:00");updateDateDisplay();loadDay()}}
+
+function loadDay(){
+  updateDateDisplay();var ds=dk(currentDate);
+  Promise.all([af("/groups/"+currentGroupId+"/feedings?date="+ds),af("/groups/"+currentGroupId+"/weight?date="+ds)]).then(function(r){
+    renderWeight(r[1].weight);renderFeedings(r[0]);renderStats(r[0])
+  }).catch(function(){})
+}
+
+function renderWeight(w){
+  document.getElementById("weightDisplay").textContent=w!==null&&w!==undefined?w.toFixed(2):"--"
+}
+
+function showWeightEdit(){
+  document.getElementById("weightEditBtn").style.display="none";
+  var g=document.getElementById("weightEditGroup");g.style.display="flex";
+  var v=document.getElementById("weightDisplay").textContent;
+  document.getElementById("weightInput").value=v!=="--"?v:"";document.getElementById("weightInput").focus()
+}
+
+function cancelWeightEdit(){document.getElementById("weightEditGroup").style.display="none";document.getElementById("weightEditBtn").style.display="inline-flex"}
+
+function saveWeight(){
+  var v=parseFloat(document.getElementById("weightInput").value);
+  if(isNaN(v)||v<=0||v>30){alert("请输入有效体重");return}
+  af("/groups/"+currentGroupId+"/weight",{method:"POST",body:JSON.stringify({date:dk(currentDate),weight:Math.round(v*100)/100})}).then(function(){loadDay();renderCharts();cancelWeightEdit()}).catch(function(e){alert(e.message)})
+}
+
+function setFeedType(t){feedType=t;document.querySelectorAll("#typeToggle button").forEach(function(b){b.className="";if(b.dataset.type===t)b.classList.add(t==="母乳"?"ab":"af")})}
+
+function addFeeding(){
+  var ti=document.getElementById("feedTime").value,am=parseInt(document.getElementById("feedAmount").value,10);
+  if(!ti){alert("请选择时间");return}
+  if(isNaN(am)||am<=0||am>1000){alert("请输入有效奶量");return}
+  af("/groups/"+currentGroupId+"/feedings",{method:"POST",body:JSON.stringify({date:dk(currentDate),time:ti,amount:am,type:feedType})}).then(function(){
+    loadDay();renderCharts();
+    document.getElementById("feedAmount").value="";
+    var n=new Date();document.getElementById("feedTime").value=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")
+  }).catch(function(e){alert(e.message)})
+}
+
+function deleteFeeding(id){
+  if(!confirm("确定删除？"))return;
+  af("/groups/"+currentGroupId+"/feedings/"+id,{method:"DELETE"}).then(function(){loadDay();renderCharts()}).catch(function(e){alert(e.message)})
+}
+
+function saveEditFeeding(id){
+  var row=document.querySelector('[data-eid="'+id+'"]');if(!row)return;
+  var time=row.querySelector(".fe-edit-time").value;
+  var amount=parseInt(row.querySelector(".fe-edit-amt").value,10);
+  var typeEl=row.querySelector(".tt .ab")||row.querySelector(".tt button:first-child");
+  var type=typeEl?typeEl.dataset.type:"母乳";
+  if(!time||isNaN(amount)||amount<=0){alert("请填写正确信息");return}
+  af("/groups/"+currentGroupId+"/feedings/"+id,{method:"PUT",body:JSON.stringify({time:time,amount:amount,type:type})}).then(function(){editFeedingId=null;loadDay();renderCharts()}).catch(function(e){alert(e.message)})
+}
+
+function cancelEditFeeding(){editFeedingId=null;loadDay()}
+
+function renderFeedings(feedings){
+  var list=document.getElementById("feedingList");
+  var cnt=document.getElementById("recordCount");
+  if(!feedings||feedings.length===0&&editFeedingId===null){
+    list.innerHTML='<div class="fe-empty">暂无喂奶记录，添加第一条吧 🍼</div>';
+    cnt.textContent="";return
+  }
+  cnt.textContent=feedings.length+" 条";
+  list.innerHTML=feedings.map(function(f){
+    if(editFeedingId===f.id){
+      return '<div class="fe-edit-row" data-eid="'+f.id+'">'+
+        '<input type="time" class="fe-edit-time" value="'+f.time+'" style="width:60px;padding:4px 6px;border:1px solid #e8e2da;border-radius:6px;font-size:12px;outline:none;">'+
+        '<input type="number" class="fe-edit-amt" value="'+f.amount+'" style="width:50px;padding:4px 6px;border:1px solid #e8e2da;border-radius:6px;font-size:12px;text-align:center;outline:none;">'+
+        '<span style="font-size:11px;color:#7a6f66;">ml</span>'+
+        '<div class="tt" style="font-size:11px;">'+
+        '<button class="'+(f.type==="母乳"?"ab":"")+'" data-type="母乳" onclick="this.className=\'ab\';this.nextElementSibling.className=\'\'">🤱</button>'+
+        '<button class="'+(f.type==="奶粉"?"af":"")+'" data-type="奶粉" onclick="this.className=\'af\';this.previousElementSibling.className=\'\'">🥛</button></div>'+
+        '<button class="btn btn-pri btn-xs" onclick="saveEditFeeding('+f.id+')">✓</button>'+
+        '<button class="btn btn-out btn-xs" onclick="cancelEditFeeding()">✕</button></div>'
+    }
+    var tc=f.type==="母乳"?"breast":"formula";
+    var tl=f.type==="母乳"?"🤱母乳":"🥛奶粉";
+    return '<div class="fe-item">'+
+      '<span class="fe-time">'+f.time+'</span>'+
+      '<span class="fe-type '+tc+'">'+tl+'</span>'+
+      '<span class="fe-amt">'+f.amount+' ml</span>'+
+      '<button class="btn btn-out btn-xs" onclick="startEditFeeding('+f.id+')">✏️</button>'+
+      '<button class="btn btn-danger btn-xs" onclick="deleteFeeding('+f.id+')">🗑</button></div>'
+  }).join("")
+}
+
+function startEditFeeding(id){editFeedingId=id;loadDay()}
+
+function renderStats(feedings){
+  var t=0,b=0,fo=0;
+  (feedings||[]).forEach(function(f){t+=f.amount;if(f.type==="母乳")b+=f.amount;else fo+=f.amount});
+  document.getElementById("statTotal").textContent=t;
+  document.getElementById("statBreast").textContent=b;
+  document.getElementById("statFormula").textContent=fo
+}
+
+function goWeek(d){currentWeekOffset+=d;renderCharts()}
+
+function renderCharts(){
+  af("/groups/"+currentGroupId+"/weekly?offset="+currentWeekOffset).then(function(data){
+    if(!data||data.length===0)return;
+    var lb=data.map(function(d){return d.label});
+    var bd=data.map(function(d){return d.breast});
+    var fd=data.map(function(d){return d.formula});
+    var wd=data.map(function(d){return d.weight!==null?d.weight:undefined});
+    document.getElementById("weekLabel").textContent=data[0].label+" - "+data[data.length-1].label;
+    var hb=bd.some(function(v){return v>0}),hf=fd.some(function(v){return v>0});
+    var ctx=document.getElementById("combinedChart").getContext("2d");
+    if(chartInstance)chartInstance.destroy();
+    var ds=[];
+    if(hb)ds.push({label:"母乳(ml)",data:bd,backgroundColor:"#e89177",borderColor:"#e89177",borderWidth:0,borderRadius:2,order:2,yAxisID:"y"});
+    if(hf)ds.push({label:"奶粉(ml)",data:fd,backgroundColor:"#5fa3c4",borderColor:"#5fa3c4",borderWidth:0,borderRadius:2,order:2,yAxisID:"y"});
+    ds.push({label:"体重(kg)",data:wd,borderColor:"#2d2a24",backgroundColor:"rgba(45,42,36,0.08)",fill:true,tension:.3,pointBackgroundColor:"#2d2a24",pointBorderColor:"#fff",pointBorderWidth:2,pointRadius:4,borderWidth:2,type:"line",order:1,yAxisID:"y1"});
+    chartInstance=new Chart(ctx,{
+      type:"bar",data:{labels:lb,datasets:ds},
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        interaction:{mode:"index",intersect:false},
+        plugins:{
+          legend:{position:"top",labels:{boxWidth:10,padding:8,font:{size:10}}},
+          tooltip:{callbacks:{label:function(ctx){if(ctx.dataset.label==="体重(kg)")return ctx.raw===undefined?"体重:无记录":"体重:"+ctx.raw.toFixed(2)+" kg";return ctx.dataset.label+":"+ctx.raw+" ml"}}}
+        },
+        scales:{
+          x:{stacked:true,grid:{display:false},ticks:{font:{size:9}}},
+          y:{stacked:true,position:"left",title:{display:true,text:"ml",font:{size:10}},beginAtZero:true,ticks:{font:{size:9}}},
+          y1:{position:"right",title:{display:true,text:"kg",font:{size:10}},beginAtZero:false,grid:{drawOnChartArea:false},ticks:{font:{size:9},callback:function(v){return v.toFixed(1)}}}
+        }
+      }
+    })
+  }).catch(function(){})
+}
+
+function showModal(title,body,buttons){
+  document.getElementById("modalContainer").innerHTML=
+    '<div class="modal-overlay" onclick="closeModal()"><div class="modal-box" onclick="event.stopPropagation()"><h2>'+title+'</h2>'+
+    '<div id="modalBody">'+body+'</div><div id="modalFooter" class="br">'+
+    buttons.map(function(b){return '<button class="btn '+(b.c||"btn-out")+'">'+b.t+"</button>"}).join("")+
+    '</div></div></div>';
+  var els=document.querySelectorAll("#modalFooter .btn");
+  els.forEach(function(el,i){if(buttons[i])el.onclick=buttons[i].a});
+  var fi=document.querySelector("input");if(fi)setTimeout(function(){fi.focus()},100)
+}
+
+function closeModal(){document.getElementById("modalContainer").innerHTML="";editFeedingId=null}
+function closeMenu(){document.getElementById("userMenuDropdown").className="user-dd"}
+
+// Invite check
+function checkInviteToken(){
+  var params=new URLSearchParams(window.location.search);
+  var t=params.get("token");if(!t)return;
+  inviteToken=t;
+  fetch(ap("/invitations/"+t+"/info")).then(function(r){return r.json()}).then(function(info){
+    var banner=document.getElementById("inviteBanner");
+    if(info.type==="join_group")banner.textContent="📩 "+info.inviterName+" 邀请你加入「"+info.groupName+"」";
+    else banner.textContent="📩 "+info.inviterName+" 邀请你使用宝宝喂养记录";
+    banner.className="invite-banner"
+  }).catch(function(){});
+  window.history.replaceState({},"","/")
+}
+
+// Bootstrap
+function bootstrap(){
+  checkInviteToken();
+  if(token){
+    af("/me").then(function(u){
+      currentUser=u;
+      if(inviteToken){
+        af("/invitations/"+inviteToken+"/accept",{method:"POST"}).then(function(){inviteToken=null;alert("已加入群组！")}).catch(function(e){alert(e.message)})
+      }
+      afterAuth();
+      // Check pending invites
+      af("/invitations/pending").then(function(invs){
+        for(var i=0;i<invs.length;i++){
+          var inv=invs[i];
+          if(confirm("📩 "+inv.inviterName+"邀请你加入「"+inv.groupName+"」\n是否接受？")){
+            af("/invitations/"+inv.token+"/accept",{method:"POST"}).then(function(){alert("已加入！");loadGroups()}).catch(function(e){alert(e.message)})
+          }
+        }
+      }).catch(function(){})
+    }).catch(function(){localStorage.removeItem("token");token=null})
+  }
+  var n=new Date();document.getElementById("feedTime").value=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")
+}
+bootstrap()
+</script>
+</body>
+</html>
