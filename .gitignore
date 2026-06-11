@@ -1,0 +1,29 @@
+# 宝宝喂养记录 - Git ignore rules
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+
+# Codex workspace state
+.agents/
+.codex/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.orig
+
+# OS temporary files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs / runtime
+*.log
+.env
+.env.local
